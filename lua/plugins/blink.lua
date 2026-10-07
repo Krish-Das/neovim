@@ -25,6 +25,15 @@ return {
     signature = { enabled = false },
     sources = {
       default = { "lsp", "path", "buffer" },
+      providers = {
+        path = {
+          opts = {
+            -- Treat `/` as relative to cwd, not filesystem root.
+            -- Fixes `import … from "@/` suggesting /bin, /boot, etc.
+            ignore_root_slash = true,
+          },
+        },
+      },
     },
     fuzzy = {
       implementation = "prefer_rust_with_warning",
