@@ -30,6 +30,13 @@ return {
         -- From Kickstart nvim https://github.com/nvim-lua/kickstart.nvim/blob/648471c9eb1f757729e800ff0a6509e01232a8e9/init.lua#L534
         --
         local client = vim.lsp.get_client_by_id(event.data.client_id)
+
+        -- qmlls sends malformed semantic token data, which trips an assertion in
+        -- Neovim's semantic_tokens handler. Treesitter handles highlighting instead.
+        if client and client.name == "qmlls" then
+          client.server_capabilities.semanticTokensProvider = nil
+        end
+
         if client and client:supports_method("textDocument/documentHighlight", event.buf) then
           local highlight_augroup = vim.api.nvim_create_augroup("kickstart-lsp-highlight", { clear = false })
           vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
@@ -149,5 +156,10 @@ return {
     -- nixd needs to be installed in system PATH
     vim.lsp.config("nixd", { cmd = { "nixd" } })
     vim.lsp.enable("nixd")
+
+    -- Qt's QML language server and formatter are system tools, not Mason tools.
+    -- On Arch Linux they are provided by qt6-declarative as qmlls6/qmlformat.
+    vim.lsp.config("qmlls", { cmd = { "qmlls6" }, filetypes = { "qml" } })
+    vim.lsp.enable("qmlls")
   end,
 }

@@ -30,6 +30,8 @@ return {
       "tsx",
       "css",
       "nix",
+      -- The QML grammar is named qmljs; nvim-treesitter maps it to filetype `qml`.
+      "qmljs",
     }
     local auto_install_parsers = true
     require("nvim-treesitter").install(parsers)
